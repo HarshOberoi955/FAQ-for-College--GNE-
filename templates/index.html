@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Guru Nanak Dev Engineering College - FAQ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+    background:#f3f6fb;
+    color:#1e293b;
+
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+}
+
+.page-content{
+    flex:1;
+}
+.header{
+    background:linear-gradient(135deg,#1f2f6f,#2a3f8f);
+    padding:20px 60px;
+    color:white;
+}
+
+.logo-section{
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.logo-section img{
+    height:55px;
+    background:white;
+    border-radius:50%;
+    padding:8px;
+}
+.hero{
+    padding:60px 0 40px;
+    text-align:center;
+}
+
+.hero h1{
+    font-family:'Playfair Display',serif;
+    font-size:50px;
+    margin-bottom:20px;
+}
+
+.search-box input{
+    padding:18px 25px;
+    width:60%;
+    border-radius:12px;
+    border:1px solid #cbd5e1;
+    font-size:16px;
+    outline:none;
+    transition:.3s;
+}
+
+.search-box input:focus{
+    border:1px solid #1e3a8a;
+    box-shadow:0 0 0 3px rgba(30,58,138,0.15);
+}
+
+.main{
+    display:flex;
+    max-width:1200px;
+    margin:auto;
+    padding:0 20px 80px;
+    gap:40px;
+}
+
+.sidebar{
+    width:250px;
+    background:white;
+    padding:25px;
+    border-radius:18px;
+    box-shadow:0 10px 30px rgba(0,0,0,.05);
+    height:fit-content;
+    position:sticky;
+    top:40px;
+}
+
+.sidebar h3{
+    margin-bottom:20px;
+    font-size:18px;
+}
+
+.sidebar div{
+    padding:12px 14px;
+    border-radius:10px;
+    cursor:pointer;
+    margin-bottom:8px;
+    transition:.3s;
+}
+
+.sidebar div:hover{
+    background:#e0e7ff;
+    transform:translateX(4px);
+}
+
+.sidebar div.active{
+    background:#1e3a8a;
+    color:white;
+    box-shadow:0 8px 20px rgba(30,58,138,.25);
+}
+.faq-wrapper{
+    flex:1;
+    background:white;
+    padding:40px;
+    border-radius:25px;
+    box-shadow:0 20px 60px rgba(0,0,0,.05);
+}
+.faq-item{
+    border:1px solid #e5eaf2;
+    border-radius:16px;
+    margin-bottom:16px;
+    overflow:hidden;
+    transition:.3s;
+}
+
+.faq-item:hover{
+    box-shadow:0 10px 30px rgba(0,0,0,.06);
+}
+
+.faq-question{
+    padding:18px 22px;
+    font-weight:600;
+    display:flex;
+    justify-content:space-between;
+    cursor:pointer;
+}
+
+.faq-question:hover{
+    background:#f1f5ff;
+}
+
+.faq-answer{
+    padding:0 22px;
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .4s ease, padding .3s ease;
+    color:#475569;
+    line-height:1.7;
+}
+
+.faq-item.active .faq-answer{
+    padding:20px 22px;
+    max-height:400px;
+}
+
+.icon{
+    transition:.3s;
+}
+
+.faq-item.active .icon{
+    transform:rotate(45deg);
+}
+.footer{
+    background:#172554;
+    color:white;
+    padding:20px;
+    text-align:center;
+    font-size:14px;
+}
+@media(max-width:900px){
+    .main{
+        flex-direction:column;
+    }
+    .sidebar{
+        width:100%;
+        position:relative;
+        top:0;
+    }
+    .search-box input{
+        width:90%;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="page-content">
+
+<div class="header">
+    <div class="logo-section">
+        <img src="{{ url_for('static', filename='logogne.png') }}">
+        <div>
+            <strong>Guru Nanak Dev Engineering College</strong>
+            <div style="font-size:13px;opacity:.8">
+                Excellence in Engineering Education
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="hero">
+    <h1> Ask Me </h1>
+    <div class="search-box">
+        <input type="text" id="searchInput"
+        placeholder=" ask anything">
+    </div>
+</div>
+
+<div class="main">
+
+    <div class="sidebar">
+        <h3>Categories</h3>
+        <div data-cat="all" class="active">All</div>
+        <div data-cat="admission">Admissions</div>
+        <div data-cat="courses">Courses</div>
+        <div data-cat="fees">Fees</div>
+        <div data-cat="hostel">Hostel</div>
+    </div>
+
+    <div class="faq-wrapper">
+        <div id="faq-container"></div>
+    </div>
+
+</div>
+
+</div>
+
+<div class="footer">
+© 2026 Guru Nanak Dev Engineering College
+</div>
+
+<script>
+
+let allFaqs = [];
+
+fetch("/faqs")
+.then(res => res.json())
+.then(data => {
+    allFaqs = data;
+    renderFaqs(data);
+});
+function renderFaqs(data){
+    const container = document.getElementById("faq-container");
+    container.innerHTML = "";
+
+    data.forEach(faq => {
+        const item = document.createElement("div");
+        item.classList.add("faq-item");
+
+        item.innerHTML = `
+            <div class="faq-question">
+                ${faq.question}
+                <span class="icon">+</span>
+            </div>
+            <div class="faq-answer">
+                ${faq.answer}
+            </div>
+        `;
+
+        item.querySelector(".faq-question")
+        .addEventListener("click", () => toggle(item));
+
+        container.appendChild(item);
+    });
+}
+function toggle(el){
+    const active = el.classList.contains("active");
+    document.querySelectorAll(".faq-item")
+    .forEach(i=>i.classList.remove("active"));
+    if(!active) el.classList.add("active");
+}
+document.querySelectorAll(".sidebar div")
+.forEach(item=>{
+    item.addEventListener("click", function(){
+        document.querySelectorAll(".sidebar div")
+        .forEach(i=>i.classList.remove("active"));
+
+        this.classList.add("active");
+
+        const keyword = this.dataset.cat;
+
+        if(keyword==="all"){
+            renderFaqs(allFaqs);
+            return;
+        }
+
+        const filtered = allFaqs.filter(faq =>
+            faq.question.toLowerCase().includes(keyword)
+        );
+
+        renderFaqs(filtered);
+    });
+});
+document.getElementById("searchInput")
+.addEventListener("keypress", async function(e){
+
+    if(e.key !== "Enter") return;
+
+    const query = this.value.trim();
+    if(!query) return;
+
+    const matched = allFaqs.filter(faq =>
+        faq.question.toLowerCase().includes(query.toLowerCase())
+    );
+
+    if(matched.length > 0){
+        renderFaqs(matched);
+        return;
+    }
+
+    const container = document.getElementById("faq-container");
+
+    container.innerHTML = `
+        <div class="faq-item active">
+            <div class="faq-question">${query}</div>
+            <div class="faq-answer" style="max-height:400px;padding:20px;">
+                Thinking...
+            </div>
+        </div>
+    `;
+
+    try{
+        const response = await fetch("/chat",{
+            method:"POST",
+            headers:{ "Content-Type":"application/json" },
+            body:JSON.stringify({ message: query })
+        });
+
+        const data = await response.json();
+
+        container.innerHTML = `
+            <div class="faq-item active">
+                <div class="faq-question">${query}</div>
+                <div class="faq-answer" style="max-height:400px;padding:20px;">
+                    ${data.reply}
+                </div>
+            </div>
+        `;
+    }catch(err){
+        container.innerHTML = `
+            <div class="faq-item active">
+                <div class="faq-answer" style="max-height:400px;padding:20px;">
+                    Error connecting to AI model.
+                </div>
+            </div>
+        `;
+    }
+
+});
+
+</script>
+
+</body>
+</html>
